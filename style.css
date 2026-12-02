@@ -321,6 +321,7 @@ body.about-page #aboutme > .desctext {
 }
 .numandtitle {
     display: flex;
+    min-width: 0;
     gap: 12px;
     align-items: baseline;
 }
@@ -337,6 +338,8 @@ body.about-page #aboutme > .desctext {
     font-size: 9pt;
     font-family: Arial, Helvetica, sans-serif;
     opacity: 60%;
+    flex-shrink: 0;
+    white-space: nowrap;
 }
 #proj10btn {
     border-bottom: .7px solid lightslategray;
@@ -374,6 +377,7 @@ body.about-page #aboutme > .desctext {
 #right img#preview-7,
 #right img#preview-9,
 #right img#preview-10 { --preview-width: 80%; }
+
 #previewtitle {
     position: fixed;
     bottom: var(--page-margin-y);
@@ -1099,6 +1103,53 @@ body.archive-page #desctext .desctext {
 .sneaker-pimps-slideshow {
     grid-template-columns: minmax(0, 1fr);
 }
+.daftpunk-booklet-slideshow {
+    grid-template-columns: minmax(0, 1fr);
+}
+.ivy-invite-slideshow {
+    grid-template-columns: minmax(0, 1fr);
+}
+.ivy-pf-pair,
+.ivy-table-pair,
+.ivy-napkin-pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    align-items: start;
+    gap: 10px;
+}
+.ivy-table-pair {
+    grid-template-columns: minmax(0, 2550fr) minmax(0, 3094fr);
+}
+.ivy-napkin-pair {
+    /* Image aspect ratios expressed with a common denominator. */
+    grid-template-columns: minmax(0, 11130000fr) minmax(0, 6869560fr);
+}
+.ivy-pf-pair img,
+.ivy-table-pair img,
+.ivy-napkin-pair img {
+    display: block;
+    min-width: 0;
+}
+.ivy-invite-slideshow .thesis-slideshow .thesis-slide-frame {
+    aspect-ratio: 3500 / 2450;
+}
+.daftpunk-image-pair {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    gap: 10px;
+}
+.daftpunk-image-pair img {
+    display: block;
+    min-width: 0;
+}
+.daftpunk-poster-pair {
+    /* Columns follow the images' aspect ratios to give both the same height. */
+    grid-template-columns: minmax(0, 12fr) minmax(0, 11fr);
+}
+.daftpunk-booklet-slideshow .thesis-slideshow .thesis-slide-frame {
+    aspect-ratio: 3500 / 2450;
+}
 .sneaker-pimps-slideshow .thesis-slideshow .thesis-slide-frame {
     aspect-ratio: 5070 / 3567;
 }
@@ -1276,33 +1327,42 @@ body.archive-page #desctext .desctext {
     font-size: 8pt;
     transform: translateX(-50%);
 }
-.thesis-display-grid {
+.thesis-display-grid,
+.thesis-poster-grid {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: stretch;
+    align-items: start;
     gap: 10px;
 }
-.thesis-book-stack {
-    min-height: 0;
-    height: 100%;
-    display: grid;
-    grid-template-rows: minmax(0, 1fr) auto;
-    gap: 10px;
-    overflow: hidden;
-    contain: size;
+.thesis-poster-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
 }
-#right .thesis-on-display,
-#right .thesis-book-secondary {
+#right .thesis-display-grid img,
+#right .thesis-poster-grid img,
+#right .thesis-website-preview,
+#right .thesis-expansion-mockup {
     display: block;
     width: 100%;
+    min-width: 0;
     height: auto;
 }
-#right .thesis-book-primary {
-    display: block;
-    width: 100%;
-    height: 100%;
-    min-height: 0;
-    object-fit: cover;
+.thesis-website-link {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: 9pt;
+    line-height: 1.2;
+    text-transform: uppercase;
+    color: rgba(0, 0, 0, 0.6);
+}
+.thesis-website-link a {
+    color: inherit;
+    text-decoration: underline;
+    text-underline-offset: 2px;
+    transition: color 150ms ease;
+}
+.thesis-website-link a:hover,
+.thesis-website-link a:focus-visible {
+    color: #000000;
 }
 .video-player {
     position: relative;
@@ -1454,6 +1514,131 @@ body.archive-page #desctext .desctext {
 #right .singleandlogo .halfimg {
     width: calc((100% - 12px) / 2);
     height: 100%;
+}
+
+/* Scale shared portfolio layouts from the approved 1440px laptop reference. */
+@media (min-width: 769px) {
+    body.portfolio-page {
+        --page-margin-x: 2.0833333333vw;
+        --page-margin-y: 1.0416666667vw;
+        --gap: 1.3888888889vw;
+        --left-width: calc((100vw - 2 * var(--page-margin-x) - 2 * var(--gap)) / 3);
+        --right-width: calc(100vw - 2 * var(--page-margin-x) - var(--gap) - var(--left-width));
+        font-size: 1.1111111111vw;
+    }
+
+    .portfolio-page #left::before {
+        flex-basis: 6.9444444444vw;
+        max-height: 6.9444444444vw;
+    }
+
+    .portfolio-page #projtitle {
+        font-size: 2.037037037vw;
+        margin-right: 0.8333333333vw;
+    }
+
+    .portfolio-page #projnumb,
+    .portfolio-page #projtype,
+    .portfolio-page #descheader,
+    .portfolio-page .projectnavbtn,
+    .portfolio-page .thesis-website-link {
+        font-size: 0.8333333333vw;
+    }
+
+    .portfolio-page #descheader {
+        margin-bottom: 0.5555555556vw;
+    }
+
+    .portfolio-page .project-layout #description {
+        margin-bottom: 2.7777777778vw;
+    }
+
+    .portfolio-page #projectnavbtns {
+        gap: 2.7777777778vw;
+    }
+
+    .portfolio-page .projectnavbtn-next {
+        margin-right: 0.3472222222vw;
+    }
+
+    .portfolio-page.ai-project-page #pagetitle {
+        margin-top: calc(60% - 2.4444444444vw);
+    }
+
+    .portfolio-page.about-page #left {
+        gap: 0.8333333333vw;
+    }
+
+    .portfolio-page.about-page #pagetitle {
+        margin-bottom: 3.4722222222vw;
+    }
+
+    .portfolio-page.about-page #aboutme > .desctext {
+        margin-bottom: 5.2083333333vw;
+    }
+
+    .portfolio-page .about-contact {
+        margin-top: 1.0416666667vw;
+    }
+
+    .portfolio-page .archive-caption,
+    .portfolio-page .thesis-slideshow-header,
+    .portfolio-page .thesis-slide-both {
+        font-size: 0.7407407407vw;
+    }
+
+    .portfolio-page #projectpageimages,
+    .portfolio-page .daftpunk-image-pair,
+    .portfolio-page .ivy-pf-pair,
+    .portfolio-page .ivy-table-pair,
+    .portfolio-page .ivy-napkin-pair,
+    .portfolio-page .thesis-display-grid,
+    .portfolio-page .thesis-poster-grid {
+        gap: 0.6944444444vw;
+    }
+
+    .work-page .home-project-list #workmenu {
+        /* Keep the original vertical centering and upward visual offset. */
+        transform: translateY(var(--home-visual-offset));
+        flex-shrink: 0;
+        max-height: 100%;
+        overflow-y: auto;
+    }
+
+    .work-page .projbtn {
+        padding: 0.6944444444vw 0 0.8333333333vw;
+    }
+
+    .work-page .numandtitle {
+        gap: 0.8333333333vw;
+        flex-shrink: 0;
+    }
+
+    .work-page .projbtntitle {
+        font-size: 1.6666666667vw;
+        white-space: nowrap;
+    }
+
+    .work-page .projbtnnumb,
+    .work-page .projbtncategory {
+        font-size: 0.8333333333vw;
+        white-space: nowrap;
+    }
+
+    .portfolio-page #previewtitle,
+    .portfolio-page .about-contact {
+        font-size: 0.7407407407vw;
+    }
+
+    .portfolio-page #menuoptions,
+    .portfolio-page .menubtns {
+        font-size: 0.9259259259vw;
+    }
+
+    .portfolio-page #logo img {
+        width: 9.7222222222vw;
+        transform: translate(-0.2777777778vw, -0.625vw);
+    }
 }
 
 /* Mobile layout */
@@ -1646,7 +1831,6 @@ body.archive-page #desctext .desctext {
     }
 
     .dual-thesis-slideshow,
-    .thesis-display-grid,
     .scrapped-media,
     .singleandlogo,
     .mad-brochure-row,
@@ -1694,15 +1878,7 @@ body.archive-page #desctext .desctext {
         transform: none;
     }
 
-    .thesis-display-grid,
-    .thesis-book-stack {
-        height: auto;
-        overflow: visible;
-        contain: none;
-    }
-
     #right .thesis-book-primary,
-    #right .thesis-on-display,
     #right .thesis-book-secondary,
     #right .singleandlogo .halfimg,
     #right .scrapped-media > img,
@@ -1759,10 +1935,10 @@ body.archive-page #desctext .desctext {
     }
 
     .projbtncategory {
-        flex: 0 0 32%;
+        flex: 0 0 auto;
         padding-top: 3px;
         text-align: right;
-        white-space: normal;
+        white-space: nowrap;
     }
 
     body.about-page #left {

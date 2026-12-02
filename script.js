@@ -431,9 +431,10 @@ document.querySelectorAll(".dual-thesis-slideshow").forEach((group) => {
         const extension = slideshow.dataset.extension || "jpg";
         const label = slideshow.dataset.label;
         const pad = Number(slideshow.dataset.pad) || 0;
+        const start = Number(slideshow.dataset.start ?? 1);
         let index = 1;
 
-        const sourceFor = (imageIndex) => `${prefix}${String(imageIndex).padStart(pad, "0")}.${extension}`;
+        const sourceFor = (imageIndex) => `${prefix}${String(imageIndex + start - 1).padStart(pad, "0")}.${extension}`;
 
         const show = (nextIndex) => {
             index = (nextIndex - 1 + total) % total + 1;

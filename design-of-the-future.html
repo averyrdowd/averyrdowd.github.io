@@ -1,0 +1,562 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Design of the Future</title>
+<link rel="icon" type="image/x-icon" href="images/favicon.ico">
+<style>
+    * {
+        box-sizing: border-box;
+    }
+
+    :root {
+        --ink: #000000;
+        --page-padding-x: clamp(22px, 3.4vw, 52px);
+        --page-padding-y: clamp(20px, 3vw, 42px);
+        --left-gap: clamp(24px, 5vw, 82px);
+        --column-gap: clamp(18px, 2.6vw, 42px);
+        --type-top-header: 20.1pt;
+        --type-bottom-header: 16.8pt;
+        --type-left-column: 11pt;
+        --type-right-column: 7.1pt;
+    }
+
+    html {
+        background: #ffffff;
+        color: var(--ink);
+        font-family: Arial, Helvetica, sans-serif;
+        scrollbar-width: none;
+    }
+
+    html::-webkit-scrollbar,
+    body::-webkit-scrollbar {
+        display: none;
+    }
+
+    body {
+        margin: 0;
+        overflow-y: scroll;
+        -ms-overflow-style: none;
+        background: #ffffff;
+    }
+
+    a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .future-site {
+        display: grid;
+        grid-template-columns: 7fr 5.5fr;
+        min-height: 100vh;
+        padding: var(--page-padding-y) var(--page-padding-x);
+        gap: clamp(28px, 5vw, 86px);
+    }
+
+    .future-left {
+        position: sticky;
+        top: var(--page-padding-y);
+        display: grid;
+        grid-template-columns: minmax(110px, 1fr) minmax(180px, 1.18fr) minmax(110px, 1fr);
+        align-items: center;
+        height: calc(100vh - (var(--page-padding-y) * 2));
+        gap: var(--left-gap);
+    }
+
+    .left-text {
+        max-width: none;
+        font-size: clamp(22px, 2.7vw, 44px);
+        line-height: 1.18;
+        white-space: nowrap;
+    }
+
+    .left-text-left {
+        justify-self: start;
+        text-align: left;
+        z-index: 4;
+    }
+
+    .left-text-right {
+        position: relative;
+        justify-self: start;
+        text-align: left;
+        width: clamp(300px, 38vw, 620px);
+        transform: translateY(clamp(4px, 1vh, 14px));
+        z-index: 3;
+    }
+
+    .scroll-text-panel {
+        margin: 0;
+        opacity: 0;
+        visibility: hidden;
+    }
+
+    .scroll-text-panel + .scroll-text-panel {
+        position: absolute;
+        top: 0;
+        right: 0;
+        width: 100%;
+    }
+
+    .scroll-text-panel.is-active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .scroll-text-panel img {
+        display: block;
+        width: 100%;
+        height: auto;
+        margin-left: auto;
+        mix-blend-mode: darken;
+        filter: contrast(1.18);
+    }
+
+    .image-space {
+        position: relative;
+        width: 100%;
+        min-height: clamp(280px, 54vh, 640px);
+        z-index: 1;
+    }
+
+    .scroll-image-panel {
+        position: absolute;
+        inset: 50% auto auto 50%;
+        width: clamp(460px, 52vw, 900px);
+        margin: 0;
+        opacity: 0;
+        visibility: hidden;
+        transform: translate(-50%, -50%);
+        z-index: 0;
+    }
+
+    .scroll-image-panel.is-active {
+        opacity: 1;
+        visibility: visible;
+    }
+
+    .scroll-image-panel img {
+        display: block;
+        width: 100%;
+        height: auto;
+    }
+
+    .future-right {
+        position: relative;
+        z-index: 2;
+        min-height: calc(100vh - (var(--page-padding-y) * 2));
+        padding-top: clamp(4px, 1vw, 16px);
+    }
+
+    .content-cycle {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-content: start;
+        gap: clamp(18px, 2.2vw, 34px) var(--column-gap);
+        padding-bottom: clamp(16px, 2vw, 32px);
+    }
+
+    .right-header {
+        grid-column: 1 / -1;
+        margin: 0;
+        font-size: var(--type-top-header);
+        font-weight: 400;
+        line-height: 1;
+        letter-spacing: 0;
+        text-transform: uppercase;
+    }
+
+    .right-copy {
+        margin: 0;
+    }
+
+    .right-copy-left {
+        font-size: var(--type-left-column);
+        line-height: 1.22;
+        text-align: justify;
+        text-align-last: left;
+        text-justify: inter-word;
+        hyphens: auto;
+        overflow-wrap: break-word;
+    }
+
+    .right-copy-left p {
+        margin: 0;
+        text-indent: 2em;
+    }
+
+    .right-copy-left p + p {
+        margin-top: 0;
+    }
+
+    .right-copy-left sup {
+        font-size: 0.62em;
+        line-height: 0;
+        vertical-align: super;
+    }
+
+    .right-copy-right {
+        width: 100%;
+        font-size: var(--type-right-column);
+        line-height: 1.2;
+        text-align: left;
+        text-align-last: auto;
+    }
+
+    .right-copy-right p {
+        margin: 0 0 1.2em;
+    }
+
+    .right-copy-right p:last-child {
+        margin-bottom: 0;
+    }
+
+    .credit-indent {
+        display: block;
+        margin-left: 1.45em;
+    }
+
+    .right-copy-large {
+        grid-column: 1 / -1;
+        width: 100%;
+        font-size: var(--type-bottom-header);
+        line-height: 1.08;
+    }
+
+    .right-header + .right-copy-large {
+        margin-top: calc(clamp(18px, 2.2vw, 34px) * -0.55);
+    }
+
+    .right-copy-right + .right-header {
+        margin-top: clamp(16px, 2vw, 32px);
+    }
+
+    @media (max-width: 860px) {
+        .future-site {
+            grid-template-columns: 1fr;
+            gap: 54px;
+        }
+
+        .future-left {
+            grid-template-columns: 1fr;
+            position: static;
+            height: auto;
+            min-height: auto;
+            gap: 28px;
+        }
+
+        .left-text,
+        .left-text-left,
+        .left-text-right {
+            position: static;
+            max-width: none;
+            justify-self: stretch;
+            text-align: left;
+        }
+
+        .scroll-text-panel + .scroll-text-panel {
+            position: static;
+        }
+
+        .image-space {
+            min-height: 340px;
+        }
+
+        .future-right {
+            min-height: auto;
+        }
+    }
+
+    @media (max-width: 560px) {
+        .future-site {
+            padding: 22px;
+        }
+
+        .content-cycle {
+            grid-template-columns: 1fr;
+        }
+
+        .right-header,
+        .right-copy-large {
+            grid-column: auto;
+        }
+    }
+</style>
+</head>
+<body>
+<main class="future-site" aria-label="Design of the Future">
+    <section class="future-left" aria-label="Image and side text layout">
+        <div class="left-text left-text-left">
+            <p>Can AI</p>
+        </div>
+
+        <div class="image-space" aria-label="Synced image space">
+            <figure class="scroll-image-panel">
+                <img src="images/images-for-writing/1-dog.png" alt="" onerror="this.closest('.scroll-image-panel').hidden = true;">
+            </figure>
+            <figure class="scroll-image-panel">
+                <img src="images/images-for-writing/2-instrument.png" alt="" onerror="this.closest('.scroll-image-panel').hidden = true;">
+            </figure>
+            <figure class="scroll-image-panel">
+                <img src="images/images-for-writing/3-bike.png" alt="" onerror="this.closest('.scroll-image-panel').hidden = true;">
+            </figure>
+            <figure class="scroll-image-panel">
+                <img src="images/images-for-writing/4-love.png" alt="" onerror="this.closest('.scroll-image-panel').hidden = true;">
+            </figure>
+            <figure class="scroll-image-panel">
+                <img src="images/images-for-writing/5-statue.png" alt="">
+            </figure>
+            <figure class="scroll-image-panel">
+                <img src="images/images-for-writing/6-travel.png" alt="" onerror="this.closest('.scroll-image-panel').hidden = true;">
+            </figure>
+            <figure class="scroll-image-panel">
+                <img src="images/images-for-writing/7-sport.png" alt="" onerror="this.closest('.scroll-image-panel').hidden = true;">
+            </figure>
+            <figure class="scroll-image-panel">
+                <img src="images/images-for-writing/8-sign.png" alt="" onerror="this.closest('.scroll-image-panel').hidden = true;">
+            </figure>
+            <figure class="scroll-image-panel">
+                <img src="images/images-for-writing/9-change.png" alt="" onerror="this.closest('.scroll-image-panel').hidden = true;">
+            </figure>
+            <figure class="scroll-image-panel">
+                <img src="images/images-for-writing/10-jewlery.png" alt="" onerror="this.closest('.scroll-image-panel').hidden = true;">
+            </figure>
+            <figure class="scroll-image-panel">
+                <img src="images/images-for-writing/11-camel.png" alt="">
+            </figure>
+            <figure class="scroll-image-panel">
+                <img src="images/images-for-writing/12-designer.png" alt="" onerror="this.closest('.scroll-image-panel').hidden = true;">
+            </figure>
+        </div>
+
+        <div class="left-text left-text-right" aria-live="polite">
+            <figure class="scroll-text-panel is-active">
+                <img src="images/writing-for-site/1-dog.png" alt="AI dog prompt">
+            </figure>
+            <figure class="scroll-text-panel">
+                <img src="images/writing-for-site/2-instrument.png" alt="AI instrument prompt">
+            </figure>
+            <figure class="scroll-text-panel">
+                <img src="images/writing-for-site/3-bike.png" alt="AI bike prompt">
+            </figure>
+            <figure class="scroll-text-panel">
+                <img src="images/writing-for-site/4-love.png" alt="AI love prompt">
+            </figure>
+            <figure class="scroll-text-panel">
+                <img src="images/writing-for-site/5-statue.png" alt="AI statue prompt">
+            </figure>
+            <figure class="scroll-text-panel">
+                <img src="images/writing-for-site/6-travel.png" alt="AI travel prompt">
+            </figure>
+            <figure class="scroll-text-panel">
+                <img src="images/writing-for-site/7-sport.png" alt="AI sport prompt">
+            </figure>
+            <figure class="scroll-text-panel">
+                <img src="images/writing-for-site/8-sign.png" alt="AI sign prompt">
+            </figure>
+            <figure class="scroll-text-panel">
+                <img src="images/writing-for-site/9-change.png" alt="AI change prompt">
+            </figure>
+            <figure class="scroll-text-panel">
+                <img src="images/writing-for-site/10-jewlery.png" alt="AI jewelry prompt">
+            </figure>
+            <figure class="scroll-text-panel">
+                <img src="images/writing-for-site/11-camel.png" alt="AI camel prompt">
+            </figure>
+            <figure class="scroll-text-panel">
+                <img src="images/writing-for-site/12-designer.png" alt="AI designer prompt">
+            </figure>
+        </div>
+    </section>
+
+    <section class="future-right" aria-label="Two column text layout">
+        <p class="right-copy right-header">WHAT IS ARTIFICIAL INTELLIGENCE?</p>
+        <p class="right-copy right-copy-large">IBM defines AI, Artificial Intelligence as technology that enables computers and machines to simulate human learning, comprehension, problem-solving, decision- making, creativity, and autonomy.</p>
+
+        <div class="right-copy right-copy-left">
+            <p>They can act independently, replacing the need for a human in certain scenarios. This idea alone introduces both efficiency and discomfort, as it suggests that tasks once requiring human thought, judgment, and creativity can now be completed by a system trained on data. When discussing AI in a design sense, we are primarily referring to generative AI, which creates “original” content such as text and images. This AI is the one that writes essays and creates those viral dancing cat videos<sup>1</sup>, but it is also the same system being used to generate logos, layouts, branding systems, and even full visual identities. It exists both as entertainment and as a tool with real professional implications.</p>
+            <p>A user is required to form a prompt and request the creation from AI rather than completing mindless automated tasks. This interaction is important, because it frames AI not as something fully autonomous, but as something reactive. It does not begin the process on its own; it waits for direction. However, the nature of that direction can vary greatly. A vague prompt can still result in something visually or conceptually resolved, which creates the illusion that the system understands more than it actually does. The role of the user becomes less about execution and more about articulation, increasing the importance of knowing how to ask rather than how to make. This shift places emphasis on language as a design tool, where clarity and specificity directly influence the outcome. As a result, the process becomes less about producing form and more about guiding a system toward a desired result.</p>
+            <p>Although there is a prompter to request these generations, these models seem to magically make information appear. The results are often immediate, polished, and convincing, reinforcing the sense that something complex is happening behind the scenes, yet remaining largely invisible to the user. This perceived “magic” is what makes generative AI feel so powerful, but also what makes it difficult to fully trust or understand<sup>2</sup>. It removes the visible process that designers are trained to value such as: sketching, iteration, failure. AI replaces it with an output that arrives fully formed.</p>
+            <p>This process is where discovery in design is crucial. Experimentation and exploration lead to break throughs in design styles and trends. This is how design continues to ever evolve and change, staying exciting modern. In 2026, a large trend popping up is gritty, printing issue typography. What came from a simple printing error has influenced a whole new era of designers to embrace the messy and human aspects when creating. This style has slowly been reaching larger companies through new groundbreaking studios like MATTE Projects, based in New York City, and NR2154, located in NYC, Copenhagen, and Paris. Both bring this aesthetic to campaigns for global brands like Yves Saint Laurent<sup>3</sup>, and Maison Margela<sup>4</sup>.</p>
+            <p>Today the world of graphic design finds itself in an awkward stage of transition attempting to find how Artificial Intelligence can fit in society. It can feel that the importance of human-made work is being emphasized so it is not lost. Walking down to the NYC subway, you’ll often be faced with billboards embracing the human touch through the aforementioned typographic printing errors or the common effects of tape or ripped material. Right next to them, there will be AI generated models or artwork. A very recent example is the Sketchers ad campaign poster series featuring a AI generated models. The drawing of a woman squatting uncomfortably brought the most outrage from onlookers. From an art critique point of view, the scale of the image was inaccurate and with the unnatural pose and missing limbs. This sparked the debate what brands are using, especially in something so important as advertising, a brands way of sharing themselves with the world<sup>5</sup>. What situation allows for a brand to select, ‘AI slop’ as commenter’s labeled it<sup>6</sup>, over a human created work? This moment reflects a broader shift in design.</p>
+            <p>Generative systems do not encounter limitation as a productive force. Instead, they aggregate. By analyzing large datasets and identifying patterns, they are able to produce outputs that appear structured, resolved, and often convincing. However, this is constructed through probability. As a result, what is produced can feel complete while remaining detached from the processes that typically give design its depth. This distinction becomes critical as AI continues to integrate into creative workflows. The role of the designer is no longer centered on making, but on interpreting, selecting, and critically engaging with generated material.</p>
+        </div>
+        <div class="right-copy right-copy-right">
+            <p>01 What is artificial intelligence (AI)?<span class="credit-indent">by Cole Stryker and</span><span class="credit-indent">Eda Kavlakoglu, ibm.com</span></p>
+            <p>02 Explained: Generative AI<span class="credit-indent">by Adam Zewe, news.mit.edu</span></p>
+            <p>03 Product &amp; Packaging,<span class="credit-indent">nr2154.com</span></p>
+            <p>04 Projects, About,<span class="credit-indent">matteprojects.com</span></p>
+            <p>05 Skechers draw backlash<span class="credit-indent">for full-page ad in Vogue</span><span class="credit-indent">that reeks of AI. ‘You</span><span class="credit-indent">actually didn’t save any</span><span class="credit-indent">money because now I</span><span class="credit-indent">hate you’ by Chloe Berger,</span><span class="credit-indent">fortune.com</span></p>
+            <p>06 r/graphic_design, reddit.com</p>
+        </div>
+
+        <p class="right-copy right-header">HOW DOES AI GENERATE?</p>
+        <p class="right-copy right-copy-large">This question is central not only to the full understanding  of the technology, but also to evaluating its place and morals within graphic design.</p>
+
+        <div class="right-copy right-copy-left">
+            <p>An early example of this generative AI is the Markov chain, created by the Russian mathematician Andrey Markov<sup>7</sup>. The Markov chain would try to guess the next word after analyzing common phrases in text, relying on probability rather than meaning. It does not understand language in a human sense; instead, it predicts what is statistically likely to come next based on previous input. This distinction is critical, because it reveals that generative systems are not inventing ideas, but reorganizing existing patterns<sup>8</sup>.</p>
+            <p>A Markov chain can also be understood as a finite state machine, which helps explain the diagram visually. Each word or state is represented as a node, and the arrows between them show the possible transitions to the next word. These arrows are often labeled with probabilities, indicating how likely one word is to follow another based on previous data. The system does not look at an entire sentence for meaning. It only considers the current state and selects the next step based on likelihood. In the diagram, this appears as a network of paths that branch outward, but at each step the decision is local and immediate. This is what allows the system to generate text that feels structured while still being driven entirely by statistical relationships rather than understanding.</p>
+            <p>This tool has been used for years before this spike of generative AI, seen in Apple Messages, suggesting new words. What once appeared as simple predictive text has now evolved into something far more complex. Today, that hotbar has grown to be an AI-generated response option, meant to speed up communication and reduce effort. These small, everyday integrations demonstrate how gradually this technology has been introduced into daily life, often without users fully recognizing the shift.</p>
+            <p>This Markov chain process is similar to explaining how today’s generative AI operates; by gathering data, analyzing patterns, and using collected information to formulate something brand “new.” Rather than creating from nothing, it pulls from vast datasets, identifying relationships between elements and recombining them in ways that appear novel. The scale, however, is what differentiates contemporary AI from earlier systems. Instead of analyzing a limited body of text, modern models process massive amounts of information scraped from the internet, including written language, images, and design work.</p>
+            <p>I am hesitant to describe the generated content as truly original, especially for images and art. The term “original” implies authorship, intention, and lived experience—qualities that AI does not possess. Many artists who publish their work online have found that AI uses it in their analyses and copies their likeness. This raises ethical concerns surrounding ownership, authorship, and consent<sup>9</sup>. The ability for a system to replicate a style without acknowledgment challenges the value of individual creative identity. There was a class-action lawsuit filed by several artists who said that generative AI used their work. Their claim was that they did not consent to having their copyrighted art included, they were not compensated, especially by platforms charging users, and the work was not credited. This legal action highlights a growing tension between technological advancement and creative labor<sup>10</sup>. It suggests that while AI may be positioned as a tool, it is built upon the work of others, often without transparency.</p>
+            <p>Jaron Lanier is an excellent author and computer scientist who writes about various topics that overlap with creativity and design. In his book Who Owns the Future?, he writes, “Digital information is really just people in disguise.” This statement reframes how we understand data, suggesting that behind every dataset are real individuals, real decisions, and real creative outputs. In the context of generative AI, this idea becomes especially relevant. The “intelligence” of these systems is not inherent; it is accumulated<sup>11</sup>.</p>
+            <p>If digital information is really just people in disguise, then generative AI becomes a reflection of those who came before it. What appears new is constructed from what already exists. The system produces, but it does not originate. This distinction shifts the focus away from the output and toward what lies beneath it.</p>
+        </div>
+        <div class="right-copy right-copy-right">
+            <p>07 Explained: Generative AI<span class="credit-indent">by Adam Zewe, news.mit.edu</span></p>
+            <p>08 Markov Chain,<span class="credit-indent">sciencedirect.com</span></p>
+            <p>09 Is A.I. Art Stealing from<span class="credit-indent">Artists? by Kyle Chayka,</span><span class="credit-indent">newyorker.com</span></p>
+            <p>10 Andersen, et al. v. Stability<span class="credit-indent">AI Ltd., No. 3:23-cv-00201</span><span class="credit-indent">(N.D. Cal. 2023)</span></p>
+            <p>11 Who Owns the Future?<span class="credit-indent">by Jared Lainer, 2013</span></p>
+        </div>
+
+        <p class="right-copy right-header">WHERE IS THE AI GENERATED CONTENT SOURCED FROM?</p>
+        <p class="right-copy right-copy-large">If AI’s content is not created, just repurposed, how does it select the data used in answering prompts, is it trustworthy?</p>
+
+        <div class="right-copy right-copy-left">
+            <p>Before the AI generation of the brand identities, I found myself stuck after reading about Andersen, et al. v. Stability AI Ltd. This sparked a secondary investigation: What are AI’s sources? Where does the information it uses come from? If the output can now reference material, it begins to expose the underlying structure that was previously hidden. However, this also raises further questions about accuracy, bias, and reliability. Sources may be cited, but how they are selected, interpreted, or prioritized remains unclear. This uncertainty is what makes generative AI both compelling and concerning within the field of design. It offers speed, accessibility, and new forms of experimentation, but it also challenges long-standing ideas about originality, authorship, and creative ownership. As these systems continue to develop, the role of the designer is forced to shift—not necessarily disappearing, but evolving in response to a tool that can imitate many aspects of the creative process without truly understanding them.</p>
+            <p>The answer came quite quickly in my development stage, when I was deciding which brands should be my test subjects. In order to be fully non-biased when speaking to each model, I stepped back to understand how to properly write an AI prompt. Rather than writing it as a simaple question, I wanted to ensure my prompts were clear and understandable. MIT suggests a prompt should provide context, be specific, and be instructional<sup>12</sup>. I started with the most popular models of 2026: ChatGPT, Claude, and Google Gemini.</p>
+            <p>For my first ‘round’ of this experiment, I used my personal device linked to me and my accounts. I only use ChatGPT so the other two should not have as much information on me. I did not do any prior prompting research and only asked ‘I am a Graphic Designer who is conducting research for my thesis. What are three examples of successful branding from around the world that have stood the test of time?’ The results are listed below: ChatGPT (Olivetti, Lufthansa, Petrobras), Claude (CocaCola, Lego, Louis Vuitton), Gemini (CocaCola, Nike, Penguin Books).</p>
+            <p>The prior discussions and knowledge of my personal preferences is clear in the ChatGPT results. I am aware I enjoy clean Helvetica branding with a ‘foreign’ origin meaning, not the United States. Claude listens a bit more to my request for a global approach using an American brand, a Danish brand, and a French brand which have in fact lasted for generations while still being iconic today<sup>13</sup>. Gemini was clearly the most “generic” using three American based brands which are household names but not necessarily known for their design. One intriguing  observation was CocaCola appearing twice. This duplicate appearance has made me eager to understand the impact my personal information has on AI’s outputs as well as where this information is sourced from.</p>
+            <p>To fairly compare these three, I created a new Gmail address on a new device to attempt to remove any trace of bias or personal information. When signing up, Google asks for access to personal information and data to allow for a more personalized experience. All of this was rejected to attempt to create a clean slate. Once new accounts were developed, I wrote a prompt describing my situation that was clear and comprehensible. When prompting for this experiment, it’s crucial to have monotonous language to avoid any bias. While my initial experiment did use Claude, do to technical issues generating images, I had to switch over to Grok. Since this was my first time using the model, I had no previous account with data to test.</p>
+            <p>For this fresh research request, I got these results listed below: 
+            <p>ChatGPT(CocaCola, IBM, Nike),</p>
+            <p>Grok(CocaCola, Mercedes, Rolex),</p>
+            <p>Gemini(IBM, CocaCola, Nike).</p>
+            <p>The results were quite shocking but not unexpected. Although one had previous data and the other was fresh, 5/6 AI models chose CocaCola as the top brand. More so, ChatGPT and Gemini decided on the exact same results in a different order. All three of these results are American originated brands which do not follow the request of ‘around the world’. Grok was able to follow that request better offering three brands that are known for quality and timeliness.</p>
+            <p>To understand more, I took a look at each models sources to see why this information was selected. First, ChatGPT used 16 sourced, 2 of which were Wikipedia which would make any high school teacher go crazy. One sourced was verified as .edu from Saint Augustine’s University, but it was hidden away under more. The rest of the sources included blogs and magazine articles with titles such as ‘Famous Logo Designs’ or ‘Top 10 Most Iconic Logos<sup>14</sup>’. Most of which implies they may be opinions based rather than backed up factually or academically.</p>
+            <p>Moving to Grok, it shows the actual research process of the model, what exactly it looks for and its progression. The selection of sources was much more limited but a similar selection to ChatGPT. Grok accessed 5 different sources, one of which was used for all three answers: ‘10 Iconic Brands with Timeless and Consistent Branding<sup>15</sup>’. It seems as though the site was found and it picked the top three. To back up those selections, the CocaCola website, Wikipedia, and the Rolex website were listed as sources. In other words, Grok is trusting a public forum and the brand itself to say that these are the best<sup>16</sup>. Again, this seems to be decisions that are purely fact based not backed up with data.</p>
+            <p>Finally we have Gemini. I feel that it offered the best results although the sources were similar and the decision was the same as ChatGPT. It started out the answer by explaining what kind of identity it looked for, “The best brands to study are those that didn’t just survive, but actively shaped the history of visual communication”. Keeping that in mind, the answers do make sense. The sources yet again consist of the brands website, the designers portfolio site, and seemingly random articles<sup>17</sup>. Three very biased sources, especially the ones who have a part in the identity. Of course they will tell you they’re the best.</p>
+            <p>With the conclusion of this initial experiment, we’ve learned it’s crucial to check and verify all sources. Do not blindly trust everything that Artificial Intelligence shares and answers.</p>
+        </div>
+        <div class="right-copy right-copy-right">
+            <p>12 Explained: Generative AI<span class="credit-indent">by Adam Zewe,</span><span class="credit-indent">news.mit.edu</span></p>
+            <p>13 Claude, claude.ai</p>
+            <p>14 ChatGPT, chatgpt.com</p>
+            <p>15 10 Iconic Brands with Timeless<span class="credit-indent">and Consistent Branding, dev.to</span></p>
+            <p>16 Grok, grok,com</p>
+            <p>17 Gemini, gemini.google.com</p>
+        </div>
+
+        <p class="right-copy right-header">CAN ARTIFICIAL DESIGN REPLACE HUMAN INTENTION?</p>
+        <p class="right-copy right-copy-large">This conclusion considers the rise of artificial intelligence, its limitations in replicating human creativity, and the importance of how we choose to move forward as designers.</p>
+
+        <div class="right-copy right-copy-left">
+            <p>The growth of artificial intelligence within the field of graphic design is undeniable. Over the course of this project, it became increasingly clear that generative systems are not only capable of producing visual outcomes, but of doing so in a way that can feel structured, intentional, and, at times, convincing. What once seemed distant or speculative has very quickly become part of everyday creative practice. Tools that can generate logos, layouts, and full visual systems in seconds are no longer experimental—they are accessible, normalized, and constantly improving. This rapid development marks a significant shift in how design is approached, produced, and valued, forcing designers to reconsider not only their process, but their place within it.</p>
+<p>Entering this process, there was a level of skepticism about what artificial intelligence would be able to accomplish. The expectation was that outputs would feel obviously artificial—either too generic, too chaotic, or too disconnected to function as real design systems. Instead, the results were more complex. The systems were often able to follow prompts closely, generating multiple images that maintained a level of consistency across typography, layout, and visual language. In many cases, the outputs resembled legitimate branding systems, complete with signage, iconography, and structured applications. This was, in many ways, surprising. It revealed that artificial intelligence is not simply generating random visuals, but is capable of organizing information into something that resembles design thinking. It can mirror the appearance of process, even if it does not truly engage in one.</p>
+<p>However, as convincing as these outputs initially appeared, their limitations became just as clear. While the systems were able to follow direction and produce cohesive results, they struggled to move beyond what already exists. When prompted within specific historical and cultural contexts, the generated work consistently aligned with dominant visual identities that are already well-established. Rather than producing something entirely new, the outputs gravitated toward familiar systems—ones that have been widely documented, studied, and repeated over time. This pattern suggests that artificial intelligence is not designing in the same way a human does, but instead assembling and reinforcing existing visual language. It reflects what has already been proven to work, rather than questioning what could be different.</p>
+<p>This distinction is critical. Design, at its core, is not simply the arrangement of visual elements. It is a process of interpretation, decision-making, and problem-solving. A designer does not begin with a complete system, but with a question. Through research, experimentation, and iteration, they arrive at a solution that is shaped by context, intention, and experience. Artificial intelligence, by contrast, begins with data. It does not question the brief, reinterpret the problem, or challenge its own assumptions. It produces based on patterns, generating outputs that align with what is most statistically probable. While this can result in work that appears resolved, it lacks the depth that comes from human judgment. It does not take risks, and without risk, design cannot evolve in meaningful ways.</p>
+<p>This became especially evident when attempting to push the systems toward originality. When instructed to avoid referencing existing logos or visual identities, the outputs became less reliable. In some cases, the systems failed to generate images altogether, reverting to text or refusing the request. In others, the results remained closely tied to familiar structures, unable to fully separate from the visual patterns they had been trained on. This revealed an important limitation: artificial intelligence depends on existing material to function. Without reference, it struggles. This reliance reinforces the idea that AI does not create from nothing, but from what has already been produced, rearranged, and repeated.</p>
+<p>This limitation does not make artificial intelligence ineffective. In fact, it highlights where its strengths lie. AI excels at speed, efficiency, and the ability to process large amounts of visual information. It can generate variations quickly, assist in early stages of ideation, and provide starting points that may otherwise take much longer to develop. It can also serve as a tool for testing directions, offering a range of possibilities that a designer can then evaluate and refine. In this sense, it can function as a powerful tool within the design process. However, the presence of these capabilities does not equate to replacement. The role of the designer extends beyond production. It involves understanding context, making critical decisions, and assigning meaning to visual outcomes—areas where AI remains limited. This is particularly important when considering branding and identity design. A logo is not simply a mark or a symbol; it is a representation of a larger system. It carries meaning, history, and intention. The most successful logos are not only recognizable, but dependable. They function consistently across time, adapting when necessary while maintaining a core identity. This level of clarity does not come from pattern recognition alone. It comes from careful consideration of what a brand stands for, how it communicates, and how it exists within a broader cultural context. A logo must work not just visually, but conceptually, and that requires a level of understanding that extends beyond generated form.</p>
+<p>Artificial intelligence can replicate the appearance of a logo. It can generate symbols that feel familiar, structured, and visually balanced. However, it does not understand the weight those symbols carry. It does not experience the cultural, emotional, or historical context that informs design decisions. A human designer, on the other hand, brings perspective. They are able to interpret nuance, respond to specific audiences, and make decisions that are not purely based on what has been done before. This is where human-centered design remains essential. It is not only about creating something functional, but about creating something that resonates.</p>
+<p>There is also a level of connection that exists within design that cannot be replicated through automation. As humans, we respond to more than just visual clarity. We respond to intention, to subtlety, to the feeling that something has been considered and crafted with care. Brands that are successful over time are not simply well-designed; they are trusted. That trust is built through consistency, but also through authenticity. When design becomes purely automated, there is a risk that this connection is weakened. The work may function, but it may not resonate in the same way, and over time, that difference becomes significant. At the same time, it is important to acknowledge that artificial intelligence is not going away. Its presence within the field will continue to grow, and its capabilities will continue to evolve. Ignoring this shift would be unrealistic. Instead, the challenge becomes understanding how to engage with these tools in a way that supports, rather than replaces, human creativity. The goal should not be to resist technological advancement, but to approach it critically. Designers must consider how these systems are used, what role they play, and where boundaries should exist.</p>
+<p>This raises a larger question about the future of design and the decisions that will shape it. The convenience of artificial intelligence is undeniable. It offers faster solutions, lower costs, and increased accessibility. However, these advantages come with trade-offs. If the field moves toward prioritizing efficiency above all else, there is a risk that the depth and intention behind design will be diminished. The choices made now—by designers, companies, and institutions—will determine how the balance between human and machine is maintained. Choosing convenience alone risks flattening the field into something purely functional, rather than meaningful.</p>
+<p>As a designer entering this field, this moment feels uncertain, but also defining. There is a tension between possibility and concern, between innovation and loss. The fear is not simply that jobs will change, but that the value of thoughtful, intentional design may be overlooked in favor of speed and convenience. At the same time, this shift presents an opportunity. It forces a reevaluation of what design truly is and what makes it meaningful. If artificial intelligence can handle certain aspects of production, then the role of the designer may become even more focused on areas that require human insight, critical thinking, and authorship.</p>
+<p>The question moving forward is not whether artificial intelligence can participate in design—it clearly can. The question is how far that participation should extend. Just because something can be automated does not mean it should be removed from human involvement entirely. There is a responsibility to ensure that design remains a human-centered practice, one that values connection, intention, and critical thought. This responsibility falls on the people who choose how to use it. Looking ahead, the future of design will depend on the decisions made now. It is not about rejecting artificial intelligence, but about integrating it thoughtfully. Designers must remain active participants in shaping how these tools are used, rather than passive observers of their development. By doing so, it becomes possible to maintain a balance—one where technology supports creativity without replacing it.</p>
+<p>In the end, artificial intelligence does not eliminate the need for designers. It changes the conditions under which they work. The challenge is to ensure that, as these conditions evolve, the core of design remains intact. Human creativity, interpretation, and connection are not easily replaced, and they should not be treated as expendable. The future of design is not determined by the capabilities of artificial intelligence alone, but by the choices we make in response to it—and the value we continue to place on human thought, intention, and care.</p>
+        </div>
+        <div class="right-copy right-copy-right"></div>
+    </section>
+</main>
+<script>
+    const scrollTextPanels = Array.from(document.querySelectorAll(".scroll-text-panel"));
+    const scrollImagePanels = Array.from(document.querySelectorAll(".scroll-image-panel"));
+    const rightColumn = document.querySelector(".future-right");
+    let cycleHeight = 0;
+    let wrappingScroll = false;
+    let virtualImageScroll = 0;
+    let lastScrollY = 0;
+
+    function updateScrollText() {
+        const imageLoopHeight = cycleHeight;
+        const imageScroll = imageLoopHeight > 0
+            ? ((virtualImageScroll % imageLoopHeight) + imageLoopHeight) % imageLoopHeight
+            : 0;
+        const imageProgress = imageLoopHeight > 0 ? imageScroll / imageLoopHeight : 0;
+        const activeIndex = Math.min(scrollTextPanels.length - 1, Math.floor(imageProgress * scrollTextPanels.length));
+
+        scrollTextPanels.forEach((panel, index) => {
+            panel.classList.toggle("is-active", index === activeIndex);
+        });
+        scrollImagePanels.forEach((panel, index) => {
+            panel.classList.toggle("is-active", index === activeIndex);
+        });
+    }
+
+    function buildInfiniteScroll() {
+        if (!rightColumn || rightColumn.dataset.loopReady === "true") return;
+
+        const original = document.createElement("div");
+        original.className = "content-cycle";
+        while (rightColumn.firstChild) {
+            original.appendChild(rightColumn.firstChild);
+        }
+
+        const previous = original.cloneNode(true);
+        const next = original.cloneNode(true);
+        previous.setAttribute("aria-hidden", "true");
+        next.setAttribute("aria-hidden", "true");
+
+        rightColumn.append(previous, original, next);
+        rightColumn.dataset.loopReady = "true";
+    }
+
+    function measureCycle() {
+        const cycle = rightColumn?.querySelector(".content-cycle");
+        cycleHeight = cycle ? cycle.offsetHeight : 0;
+    }
+
+    function placeAtMiddle() {
+        measureCycle();
+        if (cycleHeight > 0) {
+            virtualImageScroll = 0;
+            wrappingScroll = true;
+            window.scrollTo(0, cycleHeight);
+            lastScrollY = cycleHeight;
+            wrappingScroll = false;
+        }
+        updateScrollText();
+    }
+
+    function handleInfiniteScroll() {
+        if (!cycleHeight || wrappingScroll) {
+            updateScrollText();
+            return;
+        }
+
+        virtualImageScroll += window.scrollY - lastScrollY;
+
+        if (window.scrollY < cycleHeight * 0.35) {
+            wrappingScroll = true;
+            window.scrollTo(0, window.scrollY + cycleHeight);
+            lastScrollY = window.scrollY;
+            wrappingScroll = false;
+        } else if (window.scrollY > cycleHeight * 1.65) {
+            wrappingScroll = true;
+            window.scrollTo(0, window.scrollY - cycleHeight);
+            lastScrollY = window.scrollY;
+            wrappingScroll = false;
+        } else {
+            lastScrollY = window.scrollY;
+        }
+
+        updateScrollText();
+    }
+
+    buildInfiniteScroll();
+    window.addEventListener("load", placeAtMiddle);
+    requestAnimationFrame(placeAtMiddle);
+    window.addEventListener("scroll", handleInfiniteScroll, { passive: true });
+    window.addEventListener("resize", () => {
+        const localScroll = cycleHeight > 0 ? ((window.scrollY % cycleHeight) + cycleHeight) % cycleHeight : 0;
+        measureCycle();
+        if (cycleHeight > 0) {
+            window.scrollTo(0, cycleHeight + localScroll);
+            lastScrollY = window.scrollY;
+        }
+        updateScrollText();
+    });
+</script>
+</body>
+</html>
