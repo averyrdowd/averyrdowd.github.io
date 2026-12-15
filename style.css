@@ -1133,13 +1133,17 @@ body.archive-page #desctext .desctext {
 .ivy-invite-slideshow .thesis-slideshow .thesis-slide-frame {
     aspect-ratio: 3500 / 2450;
 }
-.daftpunk-image-pair {
+.daftpunk-image-pair,
+.braille-book-pair,
+.nypl-book-pair {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     align-items: start;
     gap: 10px;
 }
-.daftpunk-image-pair img {
+.daftpunk-image-pair img,
+.braille-book-pair img,
+.nypl-book-pair img {
     display: block;
     min-width: 0;
 }
@@ -1336,6 +1340,10 @@ body.archive-page #desctext .desctext {
 }
 .thesis-poster-grid {
     grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.thesis-book-portrait-pair {
+    /* Match heights using the landscape and portrait images' aspect ratios. */
+    grid-template-columns: minmax(0, 21086464fr) minmax(0, 11888704fr);
 }
 #right .thesis-display-grid img,
 #right .thesis-poster-grid img,
@@ -1589,6 +1597,8 @@ body.archive-page #desctext .desctext {
 
     .portfolio-page #projectpageimages,
     .portfolio-page .daftpunk-image-pair,
+    .portfolio-page .braille-book-pair,
+    .portfolio-page .nypl-book-pair,
     .portfolio-page .ivy-pf-pair,
     .portfolio-page .ivy-table-pair,
     .portfolio-page .ivy-napkin-pair,
